@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>Admin Products</title>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            margin:20px;
+        }
+
+        table{
+            width:100%;
+            border-collapse: collapse;
+            margin-top:20px;
+        }
+
+        table,th,td{
+            border:1px solid black;
+        }
+
+        th,td{
+            padding:10px;
+            text-align:center;
+        }
+
+        input{
+            padding:5px;
+        }
+
+        button{
+            padding:5px 10px;
+            margin:2px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h1>Admin Product Management</h1>
+
+<h2>Add Product</h2>
+
+<form id="productForm">
+
+    <input type="text"
+           id="name"
+           placeholder="Product Name"
+           required>
+
+    <input type="number"
+           id="price"
+           placeholder="Price"
+           required>
+
+    <input type="number"
+           id="quantity"
+           placeholder="Quantity"
+           required>
+
+    <button type="submit">
+        Add Product
+    </button>
+
+</form>
+
+<hr>
+
+<h2>Product List</h2>
+
+<button onclick="loadProducts()">
+    Refresh Products
+</button>
+
+<table>
+
+    <thead>
+
+    <tr>
+
+        <th>ID</th>
+        <th>Name</th>
+        <th>Price</th>
+        <th>Quantity</th>
+        <th>Status</th>
+        <th>Actions</th>
+
+    </tr>
+
+    </thead>
+
+    <tbody id="productTable"></tbody>
+
+</table>
+
+<script>
+
+    /* ADD PRODUCT */
+
+    document.getElementById("productForm")
+    .addEventListener("submit", function(e){
+
+        e.preventDefault();
+
+        const product = {
+
+            name:
+            document.getElementById("name").value,
+
+            price:
+            document.getElementById("price").value,
+
+            quantity:
+            document.getElementById("quantity").value
+        };
+
+        fetch("http://localhost:8080/admin/products", {
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body: JSON.stringify(product)
+
+        })
+
+        .then(response => response.json())
+
+        .then(data => {
+
+            alert("Product Added");
+
+            loadProducts();
+
+        });
+
+    });
+
+
+    /* LOAD PRODUCTS */
+
+    function loadProducts(){
+
+        fetch("http://localhost:8080/admin/products")
+
+        .then(response => response.json())
+
+        .then(products => {
+
+            let output = "";
+
+            products.forEach(product => {
+
+                output += `
+
+                <tr>
+
+                    <td>${product.id}</td>
+
+                    <td>
+                        <input type="text"
+                        value="${product.name}"
+                        id="name-${product.id}">
+                    </td>
+
+                    <td>
+                        <input type="number"
+                        value="${product.price}"
+                        id="price-${product.id}">
+                    </td>
+
+                    <td>
+                        <input type="number"
+                        value="${product.quantity}"
+                        id="qty-${product.id}">
+                    </td>
+
+                    <td>${product.status}</td>
+
+                    <td>
+
+                        <button
+                        onclick="updateProduct(${product.id})">
+
+                        Update
+
+                        </button>
+
+                        <button
+                        onclick="disableProduct(${product.id})">
+
+                        Disable
+
+                        </button>
+
+                    </td>
+
+                </tr>
+
+                `;
+
+            });
+
+            document.getElementById("productTable")
+            .innerHTML = output;
+
+        });
+
+    }
+
+
+    /* UPDATE PRODUCT */
+
+    function updateProduct(id){
+
+        const product = {
+
+            name:
+            document.getElementById(`name-${id}`).value,
+
+            price:
+            document.getElementById(`price-${id}`).value,
+
+            quantity:
+            document.getElementById(`qty-${id}`).value
+        };
+
+        fetch(`http://localhost:8080/admin/products/${id}`, {
+
+            method:"PUT",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body: JSON.stringify(product)
+
+        })
+
+        .then(response => response.json())
+
+        .then(data => {
+
+            alert("Product Updated");
+
+            loadProducts();
+
+        });
+
+    }
+
+
+    /* DISABLE PRODUCT */
+
+    function disableProduct(id){
+
+        fetch(`http://localhost:8080/admin/products/disable/${id}`, {
+
+            method:"PUT"
+
+        })
+
+        .then(response => response.json())
+
+        .then(data => {
+
+            alert("Product Disabled");
+
+            loadProducts();
+
+        });
+
+    }
+
+    loadProducts();
+
+</script>
+
+</body>
+</html>

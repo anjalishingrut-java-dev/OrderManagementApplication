@@ -1,9 +1,14 @@
 package com.example.order.service;
 
+import com.example.order.entity.Cart;
+import com.example.order.entity.CartItem;
 import com.example.order.entity.User;
+import com.example.order.exception.ResourceNotFoundException;
 import com.example.order.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class UserService {
@@ -16,4 +21,5 @@ public class UserService {
 
         return userRepository.save(user);
     }
+
 }

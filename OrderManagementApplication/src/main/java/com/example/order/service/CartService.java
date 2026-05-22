@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class CartService {
@@ -84,5 +85,16 @@ public class CartService {
         cartItemRepository.save(cartItem);
 
         return "Cart updated successfully";
+    }
+
+
+    public List<CartItem> getCartByUser(Long userId){
+
+        Cart cart =
+                cartRepository.findByUserId(userId)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException("Cart Not Found"));
+
+        return cart.getCartItems();
     }
 }

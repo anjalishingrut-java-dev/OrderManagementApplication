@@ -73,6 +73,9 @@ public class OrderService {
 
         orderRepository.save(orders);
 
+        cart.getCartItems().clear();
+        cartRepository.save(cart);
+
         return "Order placed successfully";
     }
 }

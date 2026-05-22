@@ -1,5 +1,6 @@
 package com.example.order.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -16,6 +17,7 @@ public class CartItem {
 
     //Many cart items belong to one cart
     @ManyToOne
+    @JsonIgnore
     private Cart cart;
 
     //Many cart items can refer same product

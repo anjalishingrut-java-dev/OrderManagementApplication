@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>User Shop</title>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            margin:20px;
+        }
+
+        table{
+            width:100%;
+            border-collapse: collapse;
+            margin-top:20px;
+        }
+
+        table,th,td{
+            border:1px solid #ccc;
+        }
+
+        th,td{
+            padding:10px;
+            text-align:center;
+        }
+
+        button{
+            padding:5px 10px;
+            margin:2px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h1>User Shopping Portal</h1>
+
+<!-- USER ID -->
+<input type="number" id="userId" placeholder="Enter User ID">
+
+<button onclick="loadAll()">
+    Load Data
+</button>
+
+<hr>
+
+<h2>Products</h2>
+
+<table>
+
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Price</th>
+        <th>Qty</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+
+    <tbody id="productTable"></tbody>
+
+</table>
+
+<hr>
+
+<h2>My Cart</h2>
+
+<table>
+
+    <thead>
+    <tr>
+        <th>Cart ID</th>
+        <th>Product</th>
+        <th>Price</th>
+        <th>Qty</th>
+        <th>Total</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+
+    <tbody id="cartTable"></tbody>
+
+</table>
+
+<h2 id="total"></h2>
+
+<button onclick="placeOrder()">
+    Place Order
+</button>
+
+<p id="msg"></p>
+
+<script>
+
+    /* LOAD EVERYTHING */
+    function loadAll(){
+
+        loadProducts();
+        loadCart();
+    }
+
+
+    /* PRODUCT LIST */
+    function loadProducts(){
+
+        fetch("http://localhost:8080/admin/products")
+        .then(res => res.json())
+        .then(data => {
+
+            let out = "";
+
+            data.forEach(p => {
+
+                if(p.status === "ENABLED"){
+
+                    out += `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td>${p.name}</td>
+                        <td>${p.price}</td>
+                        <td>${p.quantity}</td>
+                        <td>
+                            <button onclick="addToCart(${p.id})">
+                                Add
+                            </button>
+                        </td>
+                    </tr>
+                    `;
+                }
+
+            });
+
+            document.getElementById("productTable").innerHTML = out;
+
+        });
+
+    }
+
+
+    /* ADD TO CART */
+    function addToCart(productId){
+
+        const userId = document.getElementById("userId").value;
+
+        if(userId === ""){
+            alert("Enter User ID");
+            return;
+        }
+
+        const qty = prompt("Enter Quantity");
+
+        fetch("http://localhost:8080/cart", {
+
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body: JSON.stringify({
+                userId:userId,
+                productId:productId,
+                quantity:qty
+            })
+
+        })
+        .then(res => res.text())
+        .then(data => {
+
+            alert(data);
+            loadCart();
+
+        });
+
+    }
+
+
+    /* LOAD CART */
+    function loadCart(){
+
+        const userId = document.getElementById("userId").value;
+
+        if(userId === "") return;
+
+        fetch(`http://localhost:8080/cart/${userId}`)
+        .then(res => res.json())
+        .then(data => {
+
+            let out = "";
+            let total = 0;
+
+            data.forEach(c => {
+
+                let t = c.product.price * c.quantity;
+                total += t;
+
+                out += `
+                <tr>
+                    <td>${c.id}</td>
+                    <td>${c.product.name}</td>
+                    <td>${c.product.price}</td>
+                    <td>
+                        <button onclick="updateQty(${c.id}, ${c.quantity-1})">-</button>
+                        ${c.quantity}
+                        <button onclick="updateQty(${c.id}, ${c.quantity+1})">+</button>
+                    </td>
+                    <td>${t}</td>
+                    <td>
+                        <button onclick="deleteItem(${c.id})">Delete</button>
+                    </td>
+                </tr>
+                `;
+            });
+
+            document.getElementById("cartTable").innerHTML = out;
+            document.getElementById("total").innerText = "Total: " + total;
+
+        });
+
+    }
+
+
+    /* UPDATE QTY */
+    function updateQty(cartId, qty){
+
+        if(qty <= 0){
+            deleteItem(cartId);
+            return;
+        }
+
+        fetch(`http://localhost:8080/cart/${cartId}?quantity=${qty}`, {
+            method:"PUT"
+        })
+        .then(res => res.text())
+        .then(() => loadCart());
+
+    }
+
+
+    /* DELETE */
+    function deleteItem(cartId){
+
+        fetch(`http://localhost:8080/cart/${cartId}`, {
+            method:"DELETE"
+        })
+        .then(res => res.text())
+        .then(() => loadCart());
+
+    }
+
+
+    /* PLACE ORDER */
+    function placeOrder(){
+
+        const userId = document.getElementById("userId").value;
+
+        fetch(`http://localhost:8080/orders/${userId}`, {
+            method:"POST"
+        })
+        .then(res => res.text())
+        .then(data => {
+
+            document.getElementById("msg").innerText = data;
+
+            loadCart();
+            loadProducts();
+
+        });
+
+    }
+
+</script>
+
+</body>
+</html>

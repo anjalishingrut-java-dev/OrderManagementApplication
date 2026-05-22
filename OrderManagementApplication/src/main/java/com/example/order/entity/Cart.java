@@ -23,6 +23,6 @@ public class Cart {
     //Relationship owner:cart
     //cart save
     //cart items pan save
-    @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CartItem> cartItems;
 }
